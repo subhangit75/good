@@ -19990,19 +19990,18 @@ end
 -- ⚡ AUTO-RUN: File load hote hi turant chalega
 pcall(InstallMissingBypasses)
 
--- =================================START==========================================
 -- AUTO FEEDBACK SYSTEM (Telegram) - ALL RANKS SUPPORTED
 -- ============================================================
 local AutoFeedback = {
 	Config = {
-		ServerURL = "https://feedback.subhanullahamiri2005.workers.dev/",
+		ServerURL = "https://aifeedback.ahmad2ndsecond.workers.dev/", -- ✅ FIXED URL
 		TestMode = false
 	},
 	Hooked = false
 }
 
 local function AF_Log(message)
-	print(string.format("[DR_SUBHAN][%s] %s", os.date("%H:%M:%S"), tostring(message)))
+	print(string.format("[ZenXAHMAD ENGINE ][%s] %s", os.date("%H:%M:%S"), tostring(message)))
 end
 
 local function AF_Notify(message)
@@ -20107,7 +20106,7 @@ local function AF_GetRankName(rank)
 	return "Conqueror"
 end
 
-local FeedbackCaptionTemplate = "<b>TELEGRAM [ DR_SUBHAN  ]</b>\n<pre>\nPlayer - %s\nUID    - %s\nTime   - %s\nKills  - %d\nRank   - %s\n</pre>\n[ ACTIVE - SAFE ]\n<b>Owner: Flexy</b>"
+local FeedbackCaptionTemplate = "<b>TELEGRAM [ ZenXAHMAD  ]</b>\n<pre>\nPlayer - %s\nUID    - %s\nTime   - %s\nKills  - %d\nRank   - %s\n</pre>\n[ ACTIVE - SAFE ]\n<b>Owner: @ZenXAHMAD</b>"
 
 function AutoFeedback.SendFeedback(path, kills, rank, segment)
 	AF_Log("Preparing to send feedback. Screenshot: " .. tostring(path))
@@ -20143,15 +20142,16 @@ function AutoFeedback.SendFeedback(path, kills, rank, segment)
 					kills,
 					AF_GetRankName(rank)
 				)
+				
 				local encodedImage = AF_Base64Encode(imageData)
-				encodedImage = encodedImage:gsub("%+", "%%2B")
-				encodedImage = encodedImage:gsub("/", "%%2F")
-				encodedImage = encodedImage:gsub("=", "%%3D")
-				AF_Notify("[SRC_HUB] Uploading Top 1 screenshot to VIP Server...")
-				local body = "base64_image=" .. encodedImage
+				-- ✅ FIX: Removed manual gsub to prevent double-encoding bugs
+				
+				AF_Notify("[AHMAD] Uploading Top 1 screenshot to VIP Server...")
+				
+				-- ✅ FIX: Removed bot_token and chat_id (Worker handles this securely now)
+				local body = "base64_image=" .. AF_UrlEncode(encodedImage)
 					.. "&caption=" .. AF_UrlEncode(caption)
-					.. "&bot_token=" .. AF_UrlEncode("8871144355:AAFsmGY6IlE98wg1RKF1Ipcqk04h7Blye6c")
-					.. "&chat_id=" .. AF_UrlEncode("1311476064")
+					
 				httpManager:Post(
 					AutoFeedback.Config.ServerURL,
 					{["Content-Type"] = "application/x-www-form-urlencoded"},
@@ -20159,10 +20159,10 @@ function AutoFeedback.SendFeedback(path, kills, rank, segment)
 					nil,
 					function(success, _, response, errorMessage)
 						if success and response and tostring(response):find('"status":%s*true') then
-							AF_Notify("[SRC_HUB] Successfully sent! (Kills: " .. tostring(kills) .. ")")
+							AF_Notify("[AHMAD] Successfully sent! (Kills: " .. tostring(kills) .. ")")
 						else
 							local detail = tostring(response or errorMessage):sub(1, 40)
-							AF_Notify("[SRC_HUB] VIP Server error: " .. detail)
+							AF_Notify("[AHMAD] VIP Server error: " .. detail)
 						end
 						AF_RemoveFile(path)
 					end,
@@ -20174,7 +20174,7 @@ function AutoFeedback.SendFeedback(path, kills, rank, segment)
 			if attempts < 5 and AF_AddTimerOnce(1.0, TrySend) then
 				return
 			end
-			AF_Notify("[SRC_HUB] Screenshot capture failed!")
+			AF_Notify("[AHMAD] Screenshot capture failed!")
 			AF_RemoveFile(path)
 		end
 		TrySend()
@@ -20341,14 +20341,14 @@ local function AF_CaptureAndSend(kills, rank, segment, restoreHud)
 					if #AF_ReadFile(path) > 0 then
 						AutoFeedback.SendFeedback(path, kills, rank, segment)
 					else
-						AF_Notify("[SRC_HUB] iOS image read error!")
+						AF_Notify("[AHMAD] iOS image read error!")
 					end
 				end)
 			elseif attempts < 15 then
 				ticker.AddTimerOnce(1, CheckCapture)
 			else
 				RestoreHudOnce()
-				AF_Notify("[SRC_HUB] Screenshot capture failed!")
+				AF_Notify("[AHMAD] Screenshot capture failed!")
 			end
 		end
 		ticker.AddTimerOnce(1, CheckCapture)
@@ -20363,7 +20363,7 @@ function AutoFeedback.ProcessWin(kills)
 		AF_Log(string.format("Skipping feedback: Kill %d (Requires Kill > 0)", kills))
 		return
 	end
-	AF_Notify("[SRC_HUB] Congratulations on getting TOP 1! Rank: " .. AF_GetRankName(rank))
+	AF_Notify("[AHMAD] Congratulations on getting TOP 1! Rank: " .. AF_GetRankName(rank))
 	local setHudHidden = AF_CreateHudController()
 	setHudHidden(true)
 	local ok, err = pcall(AF_CaptureAndSend, kills, rank, segment, setHudHidden)
@@ -20436,9 +20436,12 @@ local function AF_TryInstallHook()
 end
 
 function AutoFeedback.Install()
-	AF_Log("Installing AutoFeedback (Test Mode: " .. tostring(AutoFeedback.Config.TestMode) .. ")")
-
-	-- Keep the normal winner hook installed.
+	AF_Log("Installing Pro system (Telegram)...")
+	if AutoFeedback.Config.TestMode then
+		pcall(function()
+			AF_AddTimerOnce(5.0, function() AutoFeedback.ProcessWin() end)
+		end)
+	end
 	pcall(function()
 		local ticker = AF_GetModule("common.time_ticker")
 		if ticker and type(ticker.AddTimer) == "function" then
@@ -20447,7 +20450,6 @@ function AutoFeedback.Install()
 			AF_TryInstallHook()
 		end
 	end)
-
 end
 
 _G.GODxRJ_AutoFeedbackRecovered = AutoFeedback
